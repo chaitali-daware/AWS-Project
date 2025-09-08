@@ -1,0 +1,22 @@
+version: 0.2
+
+phases:
+  pre_build:
+    commands:
+      - echo Logging in to Amazon ECR...
+      - aws ecr get-login-password --region ap-south-1 | docker login --username AWS --password-stdin 058264155367.dkr.ecr.ap-south-1.amazonaws.com/2048-game
+  build:
+    commands:
+      - echo Building the Docker image...
+      - docker build -t 2048-game .
+      - docker tag 2048-game:latest 058264155367.dkr.ecr.ap-south-1.amazonaws.com/2048-game:latest
+  post_build:
+    commands:
+      - echo Pushing Docker image to ECR...
+      - docker push 058264155367.dkr.ecr.ap-south-1.amazonaws.com/2048-game:latest
+      - echo Writing imagedefinitions.json file...
+      - printf '[{"name":"2048-game","imageUri":"%s"}]' 058264155367.dkr.ecr.ap-south-1.amazonaws.com/2048-game:latest > imagedefinitions.json
+
+artifacts:
+  files: imagedefinitions.json
+
